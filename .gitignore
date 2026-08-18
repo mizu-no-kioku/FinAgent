@@ -1,0 +1,51 @@
+# ===== 环境与密钥（禁止入库）=====
+# 私有配置文件：复制 .env.example 为 .env.local 后填写自有凭据
+# .env.local 含数据库密码、LLM 密钥、JWT 密钥等敏感信息，严禁提交
+.env.local
+.env
+*.env
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===== 模型文件（体积大，不入库）=====
+backend/models/
+*.pth
+*.pt
+*.bin
+*.gguf
+*.onnx
+
+# ===== Node =====
+node_modules/
+frontend/dist/
+
+# ===== IDE / 系统 =====
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== 日志与临时文件 =====
+*.log
+logs/
+tmp/
+
+# ===== 数据集与样本（不入库）=====
+backend/core/data/
+samples/
+*.csv
+*.jsonl
+
+# ===== 本地调试脚本（不入库）=====
+_debug_probe.py
+
+# ===== 学习练习与本地测试（不入库）=====
+test/

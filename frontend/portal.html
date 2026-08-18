@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FinAgent 财智协审 — 财务复合任务智能审核系统</title>
+<style>
+  :root {
+    --bg: #071018;
+    --blue: #3aa7f0;
+    --green: #2fbf9f;
+    --gold: #e8b25e;
+    --ink: #f0f4f8;
+    --ink-dim: #9fb0c4;
+    --ink-faint: #6b7c92;
+    --glass: rgba(255, 255, 255, 0.05);
+    --glass-line: rgba(255, 255, 255, 0.14);
+    --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .bg-video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg,
+      rgba(7, 16, 24, 0.86) 0%,
+      rgba(7, 16, 24, 0.58) 30%,
+      rgba(7, 16, 24, 0.5) 55%,
+      rgba(7, 16, 24, 0.88) 100%);
+    pointer-events: none;
+  }
+
+  .site { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
+  .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 28px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+  .brand__mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--blue) 0%, #176ba8 100%);
+    box-shadow: 0 0 24px rgba(58, 167, 240, 0.4);
+    color: #071018;
+    font-weight: 700;
+  }
+  .brand__name { font-family: var(--serif); font-size: 20px; letter-spacing: 0.04em; }
+  .brand__name em { font-style: normal; color: var(--blue); }
+  .nav__links { display: flex; align-items: center; gap: 36px; list-style: none; }
+  .nav__links a { color: var(--ink-dim); text-decoration: none; font-size: 14px; letter-spacing: 0.08em; transition: color 0.3s var(--ease); }
+  .nav__links a:hover { color: var(--blue); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 26px; border-radius: 999px; font-size: 14px; letter-spacing: 0.06em;
+    text-decoration: none; cursor: pointer; border: 1px solid transparent;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .btn--solid { color: #071018; font-weight: 600; background: linear-gradient(135deg, #7fd0f0, var(--blue)); box-shadow: 0 6px 26px rgba(58, 167, 240, 0.35); }
+  .btn--solid:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(58, 167, 240, 0.5); }
+  .btn--ghost { color: var(--ink); background: var(--glass); border-color: var(--glass-line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .btn--ghost:hover { transform: translateY(-2px); border-color: rgba(58, 167, 240, 0.6); color: var(--blue); }
+
+  .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 72px 0 96px; }
+  .hero__eyebrow { font-size: 13px; letter-spacing: 0.42em; color: var(--blue); text-transform: uppercase; margin-bottom: 30px; }
+  .hero__title { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 7vw, 84px); line-height: 1.18; letter-spacing: 0.06em; margin-bottom: 26px; }
+  .hero__title em {
+    font-style: normal;
+    background: linear-gradient(100deg, #7fd0f0 20%, #3aa7f0 40%, #d4f4ff 50%, #3aa7f0 60%, #7fd0f0 80%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 9s linear infinite;
+  }
+  @keyframes shine {
+    0%   { background-position: 120% center; }
+    100% { background-position: -120% center; }
+  }
+  .hero__sub { font-size: clamp(15px, 2vw, 18px); color: var(--ink-dim); max-width: 620px; margin: 0 auto 44px; letter-spacing: 0.04em; }
+  .hero__cta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .hero__line { width: 1px; height: 76px; margin: 64px auto 0; background: linear-gradient(180deg, rgba(58,167,240,0), rgba(58,167,240,0.85)); position: relative; }
+  .hero__line::after {
+    content: ""; position: absolute; left: -3px; top: 0; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--blue); box-shadow: 0 0 14px 3px rgba(58, 167, 240, 0.7); animation: droplet 2.6s var(--ease) infinite;
+  }
+  @keyframes droplet {
+    0%   { top: 0; opacity: 0; }
+    18%  { opacity: 1; }
+    82%  { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .flow { padding: 26px 0 70px; }
+  .flow__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .step {
+    position: relative; padding: 26px 22px 24px; border-radius: 16px;
+    background: var(--glass); border: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: transform 0.35s var(--ease), border-color 0.35s var(--ease);
+  }
+  .step:hover { transform: translateY(-4px); border-color: rgba(58, 167, 240, 0.45); }
+  .step__no { font-family: var(--serif); font-size: 13px; letter-spacing: 0.3em; color: var(--blue); margin-bottom: 12px; }
+  .step__name { font-family: var(--serif); font-size: 23px; letter-spacing: 0.12em; margin-bottom: 8px; }
+  .step__desc { font-size: 13.5px; color: var(--ink-dim); line-height: 1.65; }
+  .step::before { content: ""; position: absolute; top: 0; left: 22px; right: 22px; height: 1px; background: linear-gradient(90deg, transparent, rgba(58,167,240,0.55), transparent); }
+
+  .features { padding: 10px 0 90px; }
+  .section-head { text-align: center; margin-bottom: 52px; }
+  .section-head__kicker { font-size: 12px; letter-spacing: 0.4em; color: var(--blue); text-transform: uppercase; margin-bottom: 16px; }
+  .section-head__title { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4vw, 42px); letter-spacing: 0.08em; }
+  .section-head__line { width: 64px; height: 1px; margin: 22px auto 0; background: linear-gradient(90deg, transparent, var(--blue), transparent); }
+  .features__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    padding: 34px 30px 30px; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+    border: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(58, 167, 240, 0.5); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 0 34px rgba(58, 167, 240, 0.12); }
+  .card__icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 22px; background: rgba(58, 167, 240, 0.12); border: 1px solid rgba(58, 167, 240, 0.3); color: var(--blue); font-size: 22px; }
+  .card__title { font-family: var(--serif); font-size: 19px; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .card__desc { font-size: 14px; color: var(--ink-dim); line-height: 1.75; }
+
+  .footer { padding: 30px 0 44px; text-align: center; }
+  .footer__line { width: 100%; height: 1px; margin-bottom: 26px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); }
+  .footer__brand { font-family: var(--serif); font-size: 16px; letter-spacing: 0.3em; color: var(--ink-dim); margin-bottom: 10px; }
+  .footer__brand em { font-style: normal; color: var(--blue); }
+  .footer__copy { font-size: 12.5px; color: var(--ink-faint); letter-spacing: 0.08em; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .reveal.is-visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .features__grid { grid-template-columns: repeat(2, 1fr); }
+    .flow__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .nav { padding: 20px 0; }
+    .nav__links { display: none; }
+    .hero { padding: 64px 0 80px; }
+    .features__grid { grid-template-columns: 1fr; }
+    .flow__grid { grid-template-columns: 1fr; }
+    .hero__cta .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero__title em { animation: none; }
+    .hero__line::after { animation: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="%E3%80%90%E5%93%B2%E9%A3%8E%E5%A3%81%E7%BA%B8%E3%80%91%E5%85%89%E5%BD%B1-%E5%85%89%E6%96%91-%E5%8A%A8%E6%80%81.mp4" type="video/mp4" />
+    您的浏览器不支持视频背景。
+  </video>
+  <div class="veil"></div>
+
+  <div class="site">
+    <div class="wrap">
+      <header class="nav">
+        <a class="brand" href="#top" aria-label="FinAgent 首页">
+          <span class="brand__mark">F</span>
+          <span class="brand__name">Fin<em>Agent</em></span>
+        </a>
+        <ul class="nav__links">
+          <li><a href="#flow">审核流程</a></li>
+          <li><a href="#features">核心能力</a></li>
+          <li><a class="btn btn--ghost" href="/login">进入系统</a></li>
+        </ul>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <p class="hero__eyebrow">FINAGENT · 财务复合任务智能审核系统</p>
+          <h1 class="hero__title">让财务审核<br /><em>被智能照亮</em></h1>
+          <p class="hero__sub">
+            从财务问答、数据核验到合规审查与智能尽调，FinAgent 以多 Agent 协同
+            贯穿财务审核的每个环节，筑牢内控防线，赋能合规业务提效。
+          </p>
+          <div class="hero__cta">
+            <a class="btn btn--solid" href="/login">开始使用</a>
+            <a class="btn btn--ghost" href="#features">探索能力</a>
+          </div>
+          <div class="hero__line" aria-hidden="true"></div>
+        </section>
+
+        <section class="flow" id="flow">
+          <div class="flow__grid">
+            <div class="step reveal">
+              <div class="step__no">01</div>
+              <div class="step__name">问</div>
+              <p class="step__desc">随时提问 AI 财务助手，制度法规即问即答，业务不设限。</p>
+            </div>
+            <div class="step reveal">
+              <div class="step__no">02</div>
+              <div class="step__name">核</div>
+              <p class="step__desc">数据核验 Agent 完成勾稽检查与异常识别，风险一目了然。</p>
+            </div>
+            <div class="step reveal">
+              <div class="step__no">03</div>
+              <div class="step__name">审</div>
+              <p class="step__desc">合规审查与风险分级，多维诊断，精准定位问题。</p>
+            </div>
+            <div class="step reveal">
+              <div class="step__no">04</div>
+              <div class="step__name">调</div>
+              <p class="step__desc">智能尽调全流程推进，输出财务健康评分与标准化报告。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="features" id="features">
+          <div class="section-head reveal">
+            <p class="section-head__kicker">Core Capabilities</p>
+            <h2 class="section-head__title">一站式 AI 财务审核能力</h2>
+            <div class="section-head__line"></div>
+          </div>
+
+          <div class="features__grid">
+            <article class="card reveal">
+              <div class="card__icon">🤖</div>
+              <h3 class="card__title">财务制度问答</h3>
+              <p class="card__desc">统一对话入口，财税问题即问即答，基于 RAG 制度库检索，回答有据可依。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card__icon">📊</div>
+              <h3 class="card__title">财务数据核验</h3>
+              <p class="card__desc">规则校验 + LLM 推理双轨审核，勾稽检查、异常波动识别与风险点归纳自动完成。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card__icon">📑</div>
+              <h3 class="card__title">合规风险审查</h3>
+              <p class="card__desc">合同、发票多维度风险评审，条款匹配与风险分级，存疑结果推送人工复核。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card__icon">🔍</div>
+              <h3 class="card__title">智能尽调</h3>
+              <p class="card__desc">四阶段尽调流程，交叉核验财务指标异常，输出财务健康评分与尽调结论。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card__icon">🔗</div>
+              <h3 class="card__title">多 Agent 协同</h3>
+              <p class="card__desc">审计全链路编排，合规审查结论自动注入智能尽调，前序成果不丢失。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="card__icon">🛡️</div>
+              <h3 class="card__title">审计闭环与留痕</h3>
+              <p class="card__desc">人工复核、审计日志、三重兜底重试机制，满足监管溯源与业务稳定运行要求。</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer__line"></div>
+        <p class="footer__brand">Fin<em>Agent</em></p>
+        <p class="footer__copy">© 2026 FinAgent · 财务复合任务智能审核系统</p>
+      </footer>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>
